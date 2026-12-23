@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
-<title>Маршрут в барбершоп O2 · запись в 14:00</title>
+<title>Маршрут в барбершоп O2 · 24 декабря, 14:00</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
 :root{
@@ -56,6 +56,8 @@ p{margin:0}
 @media (prefers-reduced-motion: reduce){.reveal{animation:none;opacity:1;transform:none}}
 
 .hero{padding:18px 0 6px}
+.date-banner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:18px;padding:16px 20px;border-radius:18px;background:var(--gold);color:var(--gold-ink);font-size:clamp(19px,4.6vw,26px);font-weight:800;letter-spacing:.02em;line-height:1.2}
+.date-banner span{font-size:13px;font-weight:700;letter-spacing:.08em;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--gold-ink) 14%,transparent)}
 .clock{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:10px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:15px;color:var(--muted)}
 .clock .dot{width:8px;height:8px;border-radius:50%;background:var(--walk);box-shadow:0 0 0 4px var(--walk-soft)}
 .clock b{color:var(--text);font-variant-numeric:tabular-nums}
@@ -207,20 +209,21 @@ footer{margin-top:40px;font-size:13px;color:var(--faint);text-align:center}
       Точка А → Точка Б
     </span>
     <h1 style="margin-top:10px">Барбершоп<br>O2 Barbearia</h1>
-    <p class="lead">Запись в <b>14:00</b>. Выходите или выезжайте в <b>13:40</b>: на дорогу заложено 20&nbsp;минут, а сам путь короче.</p>
-    <div class="clock" id="clock" aria-live="polite"><span class="dot"></span><span id="clockText">Запись в 14:00 · выход в 13:40</span></div>
+    <div class="date-banner">ЗАПИСЬ НА 24 ДЕКАБРЯ, ВРЕМЯ 14:00<span>ЧЕТВЕРГ</span></div>
+    <p class="lead">Запись <b>24 декабря в 14:00</b>. Выходите или выезжайте в <b>13:40</b>: на дорогу заложено 20&nbsp;минут, а сам путь короче.</p>
+    <div class="clock" id="clock" aria-live="polite"><span class="dot"></span><span id="clockText">24 декабря: выход в 13:40, запись в 14:00</span></div>
     <div class="btns">
-      <a class="btn big car" href="https://www.google.com/maps/dir/?api=1&amp;destination=-22.98895,-43.35945&amp;travelmode=driving" target="_blank" rel="noopener">
+      <a class="btn big car" href="https://www.google.com/maps/dir/?api=1&amp;destination=O2%20Barbearia&amp;destination_place_id=ChIJF_fu12TbmwARbTqhknuFaZI&amp;travelmode=driving" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17v2M18 17v2M3 13l2-6a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 7l2 6v4H3z"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/></svg>
         Маршрут на машине</a>
-      <a class="btn big walk" href="https://www.google.com/maps/dir/?api=1&amp;destination=-22.98895,-43.35945&amp;travelmode=walking" target="_blank" rel="noopener">
+      <a class="btn big walk" href="https://www.google.com/maps/dir/?api=1&amp;destination=O2%20Barbearia&amp;destination_place_id=ChIJF_fu12TbmwARbTqhknuFaZI&amp;travelmode=walking" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="m9 20 3-6 3 3v4M7 12l2-4 4 1 3 3M12 14l-1-5"/></svg>
         Маршрут пешком</a>
     </div>
-    <p class="small faint note-under">Обе кнопки открывают Google Карты и строят маршрут от вашего текущего местоположения до блока 9 комплекса O2.</p>
+    <p class="small faint note-under">Обе кнопки открывают Google Карты и строят маршрут от вашего текущего местоположения до O2 Barbearia.</p>
 
     <div class="tiles">
-      <div class="tile accent reveal d1"><div class="k">Запись</div><div class="v">14:00</div><div class="s">блок 9, loja 123</div></div>
+      <div class="tile accent reveal d1"><div class="k">Запись · 24 декабря</div><div class="v">14:00</div><div class="s">блок 9, loja 123</div></div>
       <div class="tile reveal d2"><div class="k">Выход / выезд</div><div class="v">13:40</div><div class="s">запас 20 минут</div></div>
       <div class="tile reveal d3"><div class="k">Пешком</div><div class="v">10–12 мин</div><div class="s">≈ 0,8 км</div></div>
       <div class="tile reveal d4"><div class="k">На машине</div><div class="v">3–5 мин</div><div class="s">≈ 1,3 км, без пробок</div></div>
@@ -228,7 +231,7 @@ footer{margin-top:40px;font-size:13px;color:var(--faint);text-align:center}
   </header>
 
   <section class="reveal">
-    <h2>План по минутам</h2>
+    <h2>План на 24 декабря</h2>
     <div class="card">
       <ol class="tl">
         <li class="go"><div class="t">13:40</div><div class="b"><b>Выход из точки А</b><span>Пешком или на машине: оба варианта укладываются в 20 минут с запасом.</span></div></li>
@@ -252,7 +255,7 @@ footer{margin-top:40px;font-size:13px;color:var(--faint);text-align:center}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Копировать адрес</button>
         <a class="btn sm" href="tel:+552122300510">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>(21) 2230-0510</a>
-        <a class="btn sm" href="https://www.google.com/maps/search/?api=1&amp;query=-22.98895,-43.35945" target="_blank" rel="noopener">
+        <a class="btn sm" href="https://www.google.com/maps/search/?api=1&amp;query=O2%20Barbearia&amp;query_place_id=ChIJF_fu12TbmwARbTqhknuFaZI" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Точка на карте</a>
       </div>
       <div class="facts">
@@ -297,7 +300,7 @@ footer{margin-top:40px;font-size:13px;color:var(--faint);text-align:center}
           <li><div><b>На въезде автоматический шлагбаум.</b> Парковка почасовая (rotativo) и работает круглосуточно. Sem Parar принимают на всех шлагбаумах. Мест много: больше 1400 крытых и 350 открытых.</div></li>
           <li><div><b>От машины идите в центр комплекса</b>, к крытой галерее Praça de Alimentação &amp; Serviços. Это блок 9, дорога займёт 3–5 минут. Если указателей не видно, спросите охрану (фраза ниже).</div></li>
         </ol>
-        <div class="tip"><b>На такси или Uber</b>Попросите высадить у стоянки такси комплекса O2 на Av. João Cabral de Melo Neto, со стороны Península. Оттуда до барбершопа ≈ 200 м, около 3 минут пешком: дальше по пешему маршруту, с шага 4.</div>
+        <div class="tip"><b>На такси или Uber</b>Попросите высадить у стоянки такси комплекса O2 на Av. João Cabral de Melo Neto, со стороны Península. Оттуда до барбершопа ≈ 250 м, около 3–4 минут пешком: дальше по пешему маршруту, с шага 4.</div>
         <p class="small faint" style="margin-top:12px">Стоимость парковки на сайте комплекса не указана.</p>
       </div>
 
@@ -311,7 +314,7 @@ footer{margin-top:40px;font-size:13px;color:var(--faint);text-align:center}
           <li><div><b>13:40 — выход.</b> Нажмите «Маршрут пешком»: Google Карты поведут от вашего местоположения.</div></li>
           <li><div><b>Идите к Av. João Cabral de Melo Neto.</b> Эта улица огибает комплекс O2 со стороны Península.</div></li>
           <li><div><b>Перейдите её по пешеходному переходу</b> у стоянки такси комплекса. На схеме ниже это зелёная точка «Переход».</div></li>
-          <li><div><b>Идите вглубь комплекса, ≈ 200 м прямо</b>: корпус Forest будет справа, корпус Ecology слева. Так вы выйдете к крытой галерее с ресторанами и банками.</div></li>
+          <li><div><b>Идите вглубь комплекса, ≈ 250 м</b>: корпус Forest будет справа, корпус Ecology слева. Так вы выйдете к крытой галерее с ресторанами и банками.</div></li>
           <li><div><b>Это блок 9.</b> Ищите тёмно-синюю вывеску «BARBEARIA» между «verdô» и bodytech (фото выше). Это loja 123.</div></li>
         </ol>
       </div>
@@ -323,7 +326,7 @@ footer{margin-top:40px;font-size:13px;color:var(--faint);text-align:center}
     <p class="sub">Последний отрезок: от перехода до блока 9.</p>
     <div class="card">
       <div class="mapbox">
-        <div class="map-fallback" id="mapFallback">Схема загружается… Если она не появилась, откройте <a href="https://www.google.com/maps/search/?api=1&amp;query=-22.98895,-43.35945" target="_blank" rel="noopener">точку в Google Картах</a>.</div>
+        <div class="map-fallback" id="mapFallback">Схема загружается… Если она не появилась, откройте <a href="https://www.google.com/maps/search/?api=1&amp;query=O2%20Barbearia&amp;query_place_id=ChIJF_fu12TbmwARbTqhknuFaZI" target="_blank" rel="noopener">точку в Google Картах</a>.</div>
         <div id="map" role="region" aria-label="Схема комплекса O2 Corporate &amp; Offices"></div>
       </div>
       <div class="legend">
@@ -332,7 +335,7 @@ footer{margin-top:40px;font-size:13px;color:var(--faint);text-align:center}
         <span><i class="lg-taxi"></i>Стоянка такси</span>
         <span><i class="lg-path"></i>Пеший путь от перехода</span>
       </div>
-      <p class="small faint" style="margin-top:10px">Точное место лавки 123 внутри блока 9 на схеме приблизительное. Точка А на схеме не показана.</p>
+      <p class="small faint" style="margin-top:10px">Метка барбершопа стоит там же, где в Google Картах. Точка А на схеме не показана.</p>
     </div>
   </section>
 
@@ -365,40 +368,10 @@ footer{margin-top:40px;font-size:13px;color:var(--faint);text-align:center}
         </figure>
         <div class="logo"><img src="img/logo.png" width="260" height="260" alt="Логотип O2 Barbearia: золотая надпись O2 BARBEARIA и ножницы на чёрном фоне" loading="lazy" decoding="async"></div>
       </div>
-      <p class="small faint" style="margin-top:10px">Интерьер и логотип со страницы клуба O2 Barbearia (точка «O2 Corporate, em frente a Península»).</p>
     </div>
   </section>
 
-  <section class="reveal">
-    <h2>Как считалось время</h2>
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th>Отрезок</th><th>Расстояние</th><th>Время</th></tr></thead>
-        <tbody>
-          <tr><td>Точка А → блок 9, пешком</td><td>≈ 0,8 км</td><td class="num">10–12 мин</td></tr>
-          <tr><td>Точка А → комплекс O2, на машине</td><td>≈ 1,3 км с кругом по односторонним улицам</td><td class="num">3–5 мин*</td></tr>
-          <tr><td>Парковка → блок 9</td><td>внутри комплекса</td><td class="num">3–5 мин**</td></tr>
-          <tr><td>Переход или стоянка такси → барбершоп</td><td>≈ 200–230 м</td><td class="num">≈ 3 мин</td></tr>
-          <tr><td>Запас при выходе в 13:40</td><td>20 мин до записи</td><td class="num">5–10 мин</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="small faint" style="margin-top:12px">Маршруты построены по данным OpenStreetMap сервисом OSRM от приблизительного положения точки А. Пешком вышло 788 м за 10,5 минуты (≈ 4,5 км/ч), округлено до 10–12 минут. На машине вышло 1 275 м за 3 минуты.<br>* Без пробок.<br>** Оценка: корпуса комплекса стоят в 100–250 м от блока 9.</p>
-  </section>
 
-  <section class="reveal">
-    <h2>Источники</h2>
-    <ol class="src">
-      <li><a href="https://brasilapi.com.br/api/cnpj/v1/48698711000108" target="_blank" rel="noopener">Реестр CNPJ 48.698.711/0001-08 (BrasilAPI)</a>: BARBERIA O2 LTDA., вывеска «BARBEARIA O2», адрес «Av. José Silva de Azevedo Neto, 00200, BL 009 LOJA 0123», CEP 22775-056, телефон (21) 2230-0510, статус «ATIVA».</li>
-      <li><a href="https://admin.frizzar.com.br/planos/o2barbearia" target="_blank" rel="noopener">Страница клуба O2 Barbearia</a>: «O2 Corporate (em frente a Península)», телефон, часы работы, фото интерьера и логотип.</li>
-      <li><a href="https://www.o2corporateeoffices.com.br/o2/como-chegar" target="_blank" rel="noopener">O2 Corporate &amp; Offices: как добраться</a> и <a href="https://www.o2corporateeoffices.com.br/o2" target="_blank" rel="noopener">главная</a>: адрес, «em frente à Península», часы ресепшена, парковка 1400 + 350 мест.</li>
-      <li><a href="https://www.o2corporateeoffices.com.br/o2/conveniencias?l=br" target="_blank" rel="noopener">O2: удобства</a>: Praça de Alimentação &amp; Serviços, парковка rotativo 24 часа, Sem Parar на всех шлагбаумах.</li>
-      <li><a href="https://www.o2corporateeoffices.com.br/o2/portal/Site/Units" target="_blank" rel="noopener">O2: каталог компаний</a>: номера «блок/лавка» в блоке 9, например Bradesco 9/121, Drogarias Conceito 9/105, Ocarioca 9/115.</li>
-      <li><a href="https://www.openstreetmap.org/way/333433255" target="_blank" rel="noopener">OpenStreetMap</a>: контур комплекса, корпуса, переход, стоянка такси, односторонние улицы. Маршруты: <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">routing.openstreetmap.de</a> (OSRM).</li>
-      <li>Фото входа прислано вместе с заданием.</li>
-      <li>Котик: <a href="https://commons.wikimedia.org/wiki/File:Cat_grooming.jpg" target="_blank" rel="noopener">«Cat grooming.jpg»</a>, TeamK (Karin Laurila), Wikimedia Commons, CC0.</li>
-    </ol>
-  </section>
 
   <footer>Проверено 23.12.2026 · Точка А — примерная точка выезда по делам</footer>
 </div>
@@ -421,11 +394,13 @@ footer{margin-top:40px;font-size:13px;color:var(--faint);text-align:center}
   function pad(n){return (n<10?'0':'')+n;}
   function tick(){
     var t=rioNow(), el=document.getElementById('clockText'); if(!t||!el) return;
-    var mins=t.h*60+t.m, hhmm=pad(t.h)+':'+pad(t.m), go=13*60+40, appt=14*60, txt;
-    if(mins<go){var d=go-mins, hh=Math.floor(d/60), mm=d%60;
-      txt='Сейчас в Рио <b>'+hhmm+'</b> · до выхода в 13:40: '+(hh?hh+' ч ':'')+mm+' мин';}
-    else if(mins<appt){txt='Сейчас в Рио <b>'+hhmm+'</b> · пора выходить, запись в 14:00';}
-    else{txt='Сейчас в Рио <b>'+hhmm+'</b> · в день записи: выход в 13:40, запись в 14:00';}
+    var hhmm=pad(t.h)+':'+pad(t.m), now=Date.now();
+    var go=Date.UTC(2026,11,24,16,40), appt=Date.UTC(2026,11,24,17,0), end=Date.UTC(2026,11,24,18,0), txt;
+    if(now<go){var d=Math.floor((go-now)/60000), dd=Math.floor(d/1440), hh=Math.floor((d%1440)/60), mm=d%60;
+      txt='Сейчас в Рио <b>'+hhmm+'</b> · до выхода 24 декабря в 13:40: '+(dd?dd+' дн. ':'')+(hh?hh+' ч ':'')+mm+' мин';}
+    else if(now<appt){txt='Сейчас в Рио <b>'+hhmm+'</b> · пора выходить, запись в 14:00';}
+    else if(now<end){txt='Сейчас в Рио <b>'+hhmm+'</b> · запись началась в 14:00';}
+    else{txt='Запись была 24 декабря в 14:00';}
     el.innerHTML=txt;
   }
   tick(); setInterval(tick,30000);
@@ -462,7 +437,7 @@ footer{margin-top:40px;font-size:13px;color:var(--faint);text-align:center}
     }
     dot([-22.988495,-43.358385],walk,'Переход','', 'right');
     dot([-22.98841,-43.358564],car,'Стоянка такси','', 'top');
-    dot([-22.98895,-43.35945],gold,'Барбершоп · блок 9','shop','left');
+    dot([-22.9892163,-43.3596148],gold,'O2 Barbearia · блок 9','shop','left');
     map.fitBounds(o2.getBounds(),{padding:[14,14],maxZoom:18});
     var fb=document.getElementById('mapFallback'); if(fb) fb.style.display='none';
     setTimeout(function(){map.invalidateSize();},300);
