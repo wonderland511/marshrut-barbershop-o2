@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<title>Маршрут в барбершоп O2 · запись в 14:00</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+:root{
+  --bg:#0b0b0d; --surface:#151518; --surface2:#1c1c21; --line:rgba(255,255,255,.09);
+  --text:#f5f5f7; --muted:#a1a1a6; --faint:#7c7c82;
+  --gold:#e3b05c; --gold-ink:#141006; --gold-soft:rgba(227,176,92,.14);
+  --walk:#30d158; --walk-soft:rgba(48,209,88,.14);
+  --car:#4aa3ff; --car-soft:rgba(74,163,255,.14);
+  --warn:#ffd60a; --warn-soft:rgba(255,214,10,.12);
+  --radius:22px; --shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 20px 40px -24px rgba(0,0,0,.6);
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#f5f5f7; --surface:#ffffff; --surface2:#f0f0f3; --line:rgba(0,0,0,.08);
+    --text:#1d1d1f; --muted:#5f5f66; --faint:#7a7a80;
+    --gold:#8a5a0f; --gold-ink:#ffffff; --gold-soft:rgba(138,90,15,.10);
+    --walk:#1a7f37; --walk-soft:rgba(26,127,55,.10);
+    --car:#0060c7; --car-soft:rgba(0,96,199,.09);
+    --warn:#8a6100; --warn-soft:rgba(255,196,0,.16);
+    --shadow:0 1px 2px rgba(0,0,0,.04), 0 18px 40px -26px rgba(0,0,0,.25);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+a{color:inherit}
+.wrap{max-width:780px;margin:0 auto;padding:28px 18px 64px}
+h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;letter-spacing:-.022em;margin:0}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.04;font-weight:750}
+h2{font-size:clamp(24px,4.6vw,30px);line-height:1.15;font-weight:700}
+h3{font-size:19px;font-weight:650;letter-spacing:-.01em}
+p{margin:0}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.lead{font-size:19px;color:var(--muted);margin-top:14px;max-width:44ch}
+.lead b{color:var(--text)}
+.small{font-size:14px;color:var(--muted)}
+.faint{color:var(--faint)}
+
+/* Появление — только чистый CSS */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.reveal{animation:fadeInUp .55s ease-out both}
+.reveal.d1{animation-delay:.05s}.reveal.d2{animation-delay:.1s}.reveal.d3{animation-delay:.15s}.reveal.d4{animation-delay:.2s}
+@media (prefers-reduced-motion: reduce){.reveal{animation:none;opacity:1;transform:none}}
+
+.hero{padding:18px 0 6px}
+.clock{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:10px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:15px;color:var(--muted)}
+.clock .dot{width:8px;height:8px;border-radius:50%;background:var(--walk);box-shadow:0 0 0 4px var(--walk-soft)}
+.clock b{color:var(--text);font-variant-numeric:tabular-nums}
+
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 22px;border-radius:16px;
+  font-size:17px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--surface);color:var(--text);
+  cursor:pointer;transition:background .2s,border-color .2s,transform .15s;-webkit-tap-highlight-color:transparent;font-family:inherit}
+.btn svg{width:22px;height:22px;flex:none}
+.btn:hover{border-color:color-mix(in srgb,var(--text) 22%,transparent)}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn.big{flex:1 1 240px;min-height:64px;font-size:18px}
+.btn.car{background:var(--car);border-color:transparent;color:#fff}
+.btn.walk{background:var(--walk);border-color:transparent;color:#fff}
+@media (prefers-color-scheme: dark){.btn.walk{color:#04220d}.btn.car{color:#04172b}}
+.btn.gold{background:var(--gold);border-color:transparent;color:var(--gold-ink)}
+.btn.sm{min-height:48px;padding:0 16px;font-size:15px;border-radius:14px}
+.note-under{margin-top:10px}
+
+.card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin-top:18px;box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none}
+.ico svg{width:24px;height:24px}
+.ico.gold{background:var(--gold-soft);color:var(--gold)}
+.ico.car{background:var(--car-soft);color:var(--car)}
+.ico.walk{background:var(--walk-soft);color:var(--walk)}
+.meta{font-size:15px;color:var(--muted);margin-top:2px}
+section{margin-top:40px}
+section > h2{margin-bottom:6px}
+section > .sub{color:var(--muted);margin-bottom:4px}
+
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:26px}
+@media (min-width:640px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 16px 18px}
+.tile .k{font-size:13px;color:var(--muted);font-weight:500}
+.tile .v{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+.tile .s{font-size:13px;color:var(--faint);margin-top:2px}
+.tile.accent{border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:linear-gradient(180deg,var(--gold-soft),transparent 80%),var(--surface)}
+.tile.accent .v{color:var(--gold)}
+
+/* Таймлайн */
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;display:grid;grid-template-columns:74px 1fr;gap:14px;padding:0 0 22px}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:"";position:absolute;left:86px;top:10px;bottom:-4px;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl .t{font-weight:700;font-variant-numeric:tabular-nums;font-size:17px;text-align:right;padding-top:1px}
+.tl .b{position:relative;padding-left:20px}
+.tl .b::before{content:"";position:absolute;left:-1px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--faint)}
+.tl li.key .b::before{border-color:var(--gold);background:var(--gold)}
+.tl li.go .b::before{border-color:var(--walk);background:var(--walk)}
+.tl b{display:block;font-weight:650}
+.tl span{display:block;color:var(--muted);font-size:15px;margin-top:2px}
+
+/* Фото */
+figure{margin:0}
+.photo{border-radius:18px;overflow:hidden;background:var(--surface2);border:1px solid var(--line)}
+.photo img{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--muted);margin-top:10px}
+.look{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.look li{display:flex;gap:12px;align-items:flex-start}
+.look .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--gold-soft);color:var(--gold);margin-top:1px}
+
+/* Адрес */
+.addr{font-size:19px;line-height:1.45;font-weight:600;margin:4px 0 0}
+.addr .pt{font-weight:500;color:var(--muted);font-size:16px;display:block;margin-top:6px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--walk-soft);color:var(--walk)}
+.facts{display:grid;grid-template-columns:1fr;gap:10px;margin-top:18px}
+@media (min-width:600px){.facts{grid-template-columns:1fr 1fr}}
+.fact{background:var(--surface2);border-radius:14px;padding:12px 14px}
+.fact .k{font-size:13px;color:var(--muted)}
+.fact .v{font-weight:600;margin-top:2px}
+.warn{display:flex;gap:12px;align-items:flex-start;background:var(--warn-soft);border-radius:14px;padding:14px 16px;margin-top:16px;font-size:15px}
+.warn svg{flex:none;width:22px;height:22px;color:var(--warn);margin-top:1px}
+
+/* Шаги */
+.steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;background:var(--surface2);color:var(--text)}
+.car-card .steps li::before{background:var(--car-soft);color:var(--car)}
+.walk-card .steps li::before{background:var(--walk-soft);color:var(--walk)}
+.steps b{font-weight:650}
+.tip{margin-top:18px;padding:14px 16px;border-radius:14px;background:var(--surface2);font-size:15px}
+.tip b{display:block;margin-bottom:2px}
+.route-grid{display:grid;gap:18px}
+.route-grid .card{margin-top:0}
+
+/* Стикер */
+.sticker{position:absolute;right:16px;top:-24px;width:104px;height:104px;border-radius:50%;overflow:hidden;
+  border:4px solid #fff;box-shadow:0 10px 24px -8px rgba(0,0,0,.45);transform:rotate(8deg);z-index:2;background:#f3d9b8}
+.sticker img{width:100%;height:100%;object-fit:cover;display:block}
+.walk-card{padding-top:30px}
+.walk-card .card-head{padding-right:112px}
+@media (max-width:420px){.sticker{width:88px;height:88px;top:-26px;right:12px}.walk-card .card-head{padding-right:92px}}
+
+/* Карта */
+.mapbox{position:relative;height:460px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--surface2);margin-top:4px}
+#map{position:absolute;inset:0}
+.map-fallback{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--muted);font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:14px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.lg-shop{background:var(--gold)}.lg-cross{background:var(--walk)}.lg-taxi{background:var(--car)}
+.lg-path{width:22px!important;height:0!important;border-radius:0!important;border-top:3px dashed var(--walk)}
+.leaflet-container{font:inherit;background:var(--surface2)}
+@media (prefers-color-scheme: dark){
+  .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.6)}
+}
+.bl{background:transparent;border:0;box-shadow:none;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.02em;padding:0;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg)}
+.bl::before{display:none}
+.pin{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:10px;font-size:12.5px;font-weight:650;padding:4px 8px;box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
+.pin.shop{background:var(--gold);color:var(--gold-ink);border-color:transparent}
+.leaflet-tooltip.pin::before{display:none}
+.leaflet-control-attribution{font-size:10px}
+
+/* Фраза */
+.phrase{background:var(--surface2);border-radius:16px;padding:16px 18px;margin-top:6px}
+.phrase .pt{font-size:19px;font-weight:600;line-height:1.4}
+.phrase .ru{color:var(--muted);font-size:15px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+
+/* Внутри */
+.inside{display:grid;grid-template-columns:1fr;gap:14px;align-items:center}
+@media (min-width:600px){.inside{grid-template-columns:2.2fr 1fr}}
+.logo{border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--line);aspect-ratio:1/1}
+.logo img{width:100%;height:100%;object-fit:contain;display:block}
+
+/* Таблица */
+.tablewrap{overflow-x:auto;margin-top:6px;border-radius:16px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:520px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600;background:var(--surface2)}
+tr:last-child td{border-bottom:0}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+
+.src{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px;color:var(--muted)}
+.src a{color:var(--text);text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--text) 35%,transparent)}
+footer{margin-top:40px;font-size:13px;color:var(--faint);text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);opacity:0;
+  background:var(--text);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:15px;font-weight:600;transition:.25s;pointer-events:none;z-index:1000}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero reveal">
+    <span class="eyebrow">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>
+      Точка А → Точка Б
+    </span>
+    <h1 style="margin-top:10px">Барбершоп<br>O2 Barbearia</h1>
+    <p class="lead">Запись в <b>14:00</b>. Выходите или выезжайте в <b>13:40</b>: на дорогу заложено 20&nbsp;минут, а сам путь короче.</p>
+    <div class="clock" id="clock" aria-live="polite"><span class="dot"></span><span id="clockText">Запись в 14:00 · выход в 13:40</span></div>
+    <div class="btns">
+      <a class="btn big car" href="https://www.google.com/maps/dir/?api=1&amp;destination=-22.98895,-43.35945&amp;travelmode=driving" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17v2M18 17v2M3 13l2-6a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 7l2 6v4H3z"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/></svg>
+        Маршрут на машине</a>
+      <a class="btn big walk" href="https://www.google.com/maps/dir/?api=1&amp;destination=-22.98895,-43.35945&amp;travelmode=walking" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="m9 20 3-6 3 3v4M7 12l2-4 4 1 3 3M12 14l-1-5"/></svg>
+        Маршрут пешком</a>
+    </div>
+    <p class="small faint note-under">Обе кнопки открывают Google Карты и строят маршрут от вашего текущего местоположения до блока 9 комплекса O2.</p>
+
+    <div class="tiles">
+      <div class="tile accent reveal d1"><div class="k">Запись</div><div class="v">14:00</div><div class="s">блок 9, loja 123</div></div>
+      <div class="tile reveal d2"><div class="k">Выход / выезд</div><div class="v">13:40</div><div class="s">запас 20 минут</div></div>
+      <div class="tile reveal d3"><div class="k">Пешком</div><div class="v">10–12 мин</div><div class="s">≈ 0,8 км</div></div>
+      <div class="tile reveal d4"><div class="k">На машине</div><div class="v">3–5 мин</div><div class="s">≈ 1,3 км, без пробок</div></div>
+    </div>
+  </header>
+
+  <section class="reveal">
+    <h2>План по минутам</h2>
+    <div class="card">
+      <ol class="tl">
+        <li class="go"><div class="t">13:40</div><div class="b"><b>Выход из точки А</b><span>Пешком или на машине: оба варианта укладываются в 20 минут с запасом.</span></div></li>
+        <li><div class="t">13:40–13:52</div><div class="b"><b>В пути</b><span>Пешком около 10–12 минут. На машине 3–5 минут, потом шлагбаум, парковка и 3–5 минут пешком до блока 9.</span></div></li>
+        <li><div class="t">≈ 13:52</div><div class="b"><b>У барбершопа</b><span>Блок 9, loja 123, в крытой галерее с ресторанами и банками. Остаётся 5–10 минут запаса.</span></div></li>
+        <li class="key"><div class="t">14:00</div><div class="b"><b>Запись в O2 Barbearia</b><span>Если опаздываете, позвоните: (21) 2230-0510.</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="reveal" id="adres">
+    <h2>Точка Б: точный адрес</h2>
+    <div class="card">
+      <div class="card-head">
+        <div class="ico gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+        <div><h3>Barbearia O2</h3><div class="meta">BARBERIA O2 LTDA. · <span class="pill">CNPJ активен</span></div></div>
+      </div>
+      <p class="addr" id="addrText">Av. José Silva de Azevedo Neto, 200 — Bloco 9, Loja 123<span class="pt">Condomínio O2 Corporate &amp; Offices, em frente à Península<br>Barra da Tijuca, Rio de Janeiro — RJ, CEP 22775-056</span></p>
+      <div class="row">
+        <button class="btn sm gold" type="button" data-copy="Av. José Silva de Azevedo Neto, 200 – Bloco 9, Loja 123 – Condomínio O2 Corporate &amp; Offices – Barra da Tijuca, Rio de Janeiro – RJ, 22775-056">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Копировать адрес</button>
+        <a class="btn sm" href="tel:+552122300510">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>(21) 2230-0510</a>
+        <a class="btn sm" href="https://www.google.com/maps/search/?api=1&amp;query=-22.98895,-43.35945" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Точка на карте</a>
+      </div>
+      <div class="facts">
+        <div class="fact"><div class="k">Часы работы</div><div class="v">Пн–пт 9:00–19:00 · сб 9:00–14:00</div></div>
+        <div class="fact"><div class="k">Где внутри комплекса</div><div class="v">Блок 9: Praça de Alimentação &amp; Serviços</div></div>
+      </div>
+      <div class="warn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+        <div><b>Нужен именно этот филиал</b>: в комплексе O2 Corporate &amp; Offices, блок 9, loja 123. Если навигатор предлагает другой адрес «O2 Barbearia», это не та точка.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2>Как выглядит вход</h2>
+    <p class="sub">Ориентир по вывеске и соседям.</p>
+    <div class="card">
+      <figure>
+        <div class="photo"><img src="img/vhod.jpg" width="1360" height="765" alt="Вход в O2 Barbearia: тёмно-синяя вывеска BARBEARIA с белыми буквами, стеклянная витрина, перед входом столики; слева вывеска verdô, справа фитнес-клуб bodytech" decoding="async"></div>
+      </figure>
+      <ul class="look">
+        <li><span class="n">1</span><span>Тёмно-синяя вывеска с белыми буквами <b>«BARBEARIA»</b>. За стеклом видны кресла и зеркала с подсветкой.</span></li>
+        <li><span class="n">2</span><span>Слева вывеска <b>«verdô»</b>, справа фитнес-клуб <b>bodytech</b>.</span></li>
+        <li><span class="n">3</span><span>Перед входом стоят столики. Напротив клумба с пальмой и деревянная скамейка.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2>Как добраться</h2>
+    <p class="sub">Расстояния от точки А приблизительные.</p>
+    <div class="route-grid" style="margin-top:14px">
+
+      <div class="card car-card">
+        <div class="card-head">
+          <div class="ico car"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17v2M18 17v2M3 13l2-6a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 7l2 6v4H3z"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/></svg></div>
+          <div><h3>На машине</h3><div class="meta">≈ 1,3 км · 3–5 мин без пробок · + парковка</div></div>
+        </div>
+        <ol class="steps">
+          <li><div><b>13:40 — выезд.</b> Нажмите «Маршрут на машине»: навигатор поведёт к комплексу O2 Corporate &amp; Offices. Он стоит напротив Península.</div></li>
+          <li><div><b>Небольшой круг — это нормально.</b> Комплекс окружают две односторонние улицы: Av. João Cabral de Melo Neto (со стороны Península) и Av. José Silva de Azevedo Neto. Навигатор может объехать комплекс, чтобы подъехать к въезду.</div></li>
+          <li><div><b>На въезде автоматический шлагбаум.</b> Парковка почасовая (rotativo) и работает круглосуточно. Sem Parar принимают на всех шлагбаумах. Мест много: больше 1400 крытых и 350 открытых.</div></li>
+          <li><div><b>От машины идите в центр комплекса</b>, к крытой галерее Praça de Alimentação &amp; Serviços. Это блок 9, дорога займёт 3–5 минут. Если указателей не видно, спросите охрану (фраза ниже).</div></li>
+        </ol>
+        <div class="tip"><b>На такси или Uber</b>Попросите высадить у стоянки такси комплекса O2 на Av. João Cabral de Melo Neto, со стороны Península. Оттуда до барбершопа ≈ 200 м, около 3 минут пешком: дальше по пешему маршруту, с шага 4.</div>
+        <p class="small faint" style="margin-top:12px">Стоимость парковки на сайте комплекса не указана.</p>
+      </div>
+
+      <div class="card walk-card">
+        <div class="sticker"><img src="img/kotik.jpg" width="280" height="280" alt="Милый рыжий котик умывается лапкой перед стрижкой" decoding="async"></div>
+        <div class="card-head">
+          <div class="ico walk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="m9 20 3-6 3 3v4M7 12l2-4 4 1 3 3M12 14l-1-5"/></svg></div>
+          <div><h3>Пешком</h3><div class="meta">≈ 0,8 км · 10–12 мин</div></div>
+        </div>
+        <ol class="steps">
+          <li><div><b>13:40 — выход.</b> Нажмите «Маршрут пешком»: Google Карты поведут от вашего местоположения.</div></li>
+          <li><div><b>Идите к Av. João Cabral de Melo Neto.</b> Эта улица огибает комплекс O2 со стороны Península.</div></li>
+          <li><div><b>Перейдите её по пешеходному переходу</b> у стоянки такси комплекса. На схеме ниже это зелёная точка «Переход».</div></li>
+          <li><div><b>Идите вглубь комплекса, ≈ 200 м прямо</b>: корпус Forest будет справа, корпус Ecology слева. Так вы выйдете к крытой галерее с ресторанами и банками.</div></li>
+          <li><div><b>Это блок 9.</b> Ищите тёмно-синюю вывеску «BARBEARIA» между «verdô» и bodytech (фото выше). Это loja 123.</div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2>Схема комплекса O2</h2>
+    <p class="sub">Последний отрезок: от перехода до блока 9.</p>
+    <div class="card">
+      <div class="mapbox">
+        <div class="map-fallback" id="mapFallback">Схема загружается… Если она не появилась, откройте <a href="https://www.google.com/maps/search/?api=1&amp;query=-22.98895,-43.35945" target="_blank" rel="noopener">точку в Google Картах</a>.</div>
+        <div id="map" role="region" aria-label="Схема комплекса O2 Corporate &amp; Offices"></div>
+      </div>
+      <div class="legend">
+        <span><i class="lg-shop"></i>Барбершоп, блок 9</span>
+        <span><i class="lg-cross"></i>Пешеходный переход</span>
+        <span><i class="lg-taxi"></i>Стоянка такси</span>
+        <span><i class="lg-path"></i>Пеший путь от перехода</span>
+      </div>
+      <p class="small faint" style="margin-top:10px">Точное место лавки 123 внутри блока 9 на схеме приблизительное. Точка А на схеме не показана.</p>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2>Если заблудились</h2>
+    <p class="sub">Покажите или прочитайте охране либо на ресепшене комплекса.</p>
+    <div class="card">
+      <div class="phrase">
+        <div class="pt" id="phrasePt">Boa tarde! Vou à Barbearia O2, bloco 9, loja 123. Tenho horário às 14h. Por onde eu vou?</div>
+        <div class="ru">«Добрый день! Я в барбершоп O2, блок 9, лавка 123. У меня запись на 14:00. Как пройти?»</div>
+      </div>
+      <div class="row">
+        <button class="btn sm" type="button" data-copy="Boa tarde! Vou à Barbearia O2, bloco 9, loja 123. Tenho horário às 14h. Por onde eu vou?">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Копировать фразу</button>
+        <a class="btn sm" href="tel:+552122300510">Позвонить в барбершоп</a>
+      </div>
+      <div class="facts">
+        <div class="fact"><div class="k">Ресепшен комплекса</div><div class="v">Пн–пт 7:00–21:00 · сб 7:00–17:00</div></div>
+        <div class="fact"><div class="k">Соседи по блоку 9</div><div class="v">Bradesco (loja 121), аптека Drogarias Conceito (105), Ocarioca (115)</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2>Внутри</h2>
+    <div class="card">
+      <div class="inside">
+        <figure>
+          <div class="photo"><img src="img/interior.jpg" width="830" height="360" alt="Интерьер O2 Barbearia: чёрные барберские кресла, тёмно-серая мебель, зеркала с подсветкой" loading="lazy" decoding="async"></div>
+        </figure>
+        <div class="logo"><img src="img/logo.png" width="260" height="260" alt="Логотип O2 Barbearia: золотая надпись O2 BARBEARIA и ножницы на чёрном фоне" loading="lazy" decoding="async"></div>
+      </div>
+      <p class="small faint" style="margin-top:10px">Интерьер и логотип со страницы клуба O2 Barbearia (точка «O2 Corporate, em frente a Península»).</p>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2>Как считалось время</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Отрезок</th><th>Расстояние</th><th>Время</th></tr></thead>
+        <tbody>
+          <tr><td>Точка А → блок 9, пешком</td><td>≈ 0,8 км</td><td class="num">10–12 мин</td></tr>
+          <tr><td>Точка А → комплекс O2, на машине</td><td>≈ 1,3 км с кругом по односторонним улицам</td><td class="num">3–5 мин*</td></tr>
+          <tr><td>Парковка → блок 9</td><td>внутри комплекса</td><td class="num">3–5 мин**</td></tr>
+          <tr><td>Переход или стоянка такси → барбершоп</td><td>≈ 200–230 м</td><td class="num">≈ 3 мин</td></tr>
+          <tr><td>Запас при выходе в 13:40</td><td>20 мин до записи</td><td class="num">5–10 мин</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small faint" style="margin-top:12px">Маршруты построены по данным OpenStreetMap сервисом OSRM от приблизительного положения точки А. Пешком вышло 788 м за 10,5 минуты (≈ 4,5 км/ч), округлено до 10–12 минут. На машине вышло 1 275 м за 3 минуты.<br>* Без пробок.<br>** Оценка: корпуса комплекса стоят в 100–250 м от блока 9.</p>
+  </section>
+
+  <section class="reveal">
+    <h2>Источники</h2>
+    <ol class="src">
+      <li><a href="https://brasilapi.com.br/api/cnpj/v1/48698711000108" target="_blank" rel="noopener">Реестр CNPJ 48.698.711/0001-08 (BrasilAPI)</a>: BARBERIA O2 LTDA., вывеска «BARBEARIA O2», адрес «Av. José Silva de Azevedo Neto, 00200, BL 009 LOJA 0123», CEP 22775-056, телефон (21) 2230-0510, статус «ATIVA».</li>
+      <li><a href="https://admin.frizzar.com.br/planos/o2barbearia" target="_blank" rel="noopener">Страница клуба O2 Barbearia</a>: «O2 Corporate (em frente a Península)», телефон, часы работы, фото интерьера и логотип.</li>
+      <li><a href="https://www.o2corporateeoffices.com.br/o2/como-chegar" target="_blank" rel="noopener">O2 Corporate &amp; Offices: как добраться</a> и <a href="https://www.o2corporateeoffices.com.br/o2" target="_blank" rel="noopener">главная</a>: адрес, «em frente à Península», часы ресепшена, парковка 1400 + 350 мест.</li>
+      <li><a href="https://www.o2corporateeoffices.com.br/o2/conveniencias?l=br" target="_blank" rel="noopener">O2: удобства</a>: Praça de Alimentação &amp; Serviços, парковка rotativo 24 часа, Sem Parar на всех шлагбаумах.</li>
+      <li><a href="https://www.o2corporateeoffices.com.br/o2/portal/Site/Units" target="_blank" rel="noopener">O2: каталог компаний</a>: номера «блок/лавка» в блоке 9, например Bradesco 9/121, Drogarias Conceito 9/105, Ocarioca 9/115.</li>
+      <li><a href="https://www.openstreetmap.org/way/333433255" target="_blank" rel="noopener">OpenStreetMap</a>: контур комплекса, корпуса, переход, стоянка такси, односторонние улицы. Маршруты: <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">routing.openstreetmap.de</a> (OSRM).</li>
+      <li>Фото входа прислано вместе с заданием.</li>
+      <li>Котик: <a href="https://commons.wikimedia.org/wiki/File:Cat_grooming.jpg" target="_blank" rel="noopener">«Cat grooming.jpg»</a>, TeamK (Karin Laurila), Wikimedia Commons, CC0.</li>
+    </ol>
+  </section>
+
+  <footer>Проверено 23.12.2026 · Точка А — примерная точка выезда по делам</footer>
+</div>
+
+<div class="toast" id="toast" role="status">Скопировано</div>
+
+<noscript><style>.map-fallback{z-index:1}</style></noscript>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+(function(){
+  /* Часы Рио и статус */
+  function rioNow(){
+    try{
+      var p=new Intl.DateTimeFormat('ru-RU',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());
+      var h=0,m=0; p.forEach(function(x){if(x.type==='hour')h=+x.value; if(x.type==='minute')m=+x.value;});
+      return {h:h%24,m:m};
+    }catch(e){return null;}
+  }
+  function pad(n){return (n<10?'0':'')+n;}
+  function tick(){
+    var t=rioNow(), el=document.getElementById('clockText'); if(!t||!el) return;
+    var mins=t.h*60+t.m, hhmm=pad(t.h)+':'+pad(t.m), go=13*60+40, appt=14*60, txt;
+    if(mins<go){var d=go-mins, hh=Math.floor(d/60), mm=d%60;
+      txt='Сейчас в Рио <b>'+hhmm+'</b> · до выхода в 13:40: '+(hh?hh+' ч ':'')+mm+' мин';}
+    else if(mins<appt){txt='Сейчас в Рио <b>'+hhmm+'</b> · пора выходить, запись в 14:00';}
+    else{txt='Сейчас в Рио <b>'+hhmm+'</b> · в день записи: выход в 13:40, запись в 14:00';}
+    el.innerHTML=txt;
+  }
+  tick(); setInterval(tick,30000);
+
+  /* Копирование */
+  var toast=document.getElementById('toast'), tt;
+  function show(msg){toast.textContent=msg; toast.classList.add('on'); clearTimeout(tt); tt=setTimeout(function(){toast.classList.remove('on');},1800);}
+  function fallbackCopy(text){var ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta);}
+  document.querySelectorAll('[data-copy]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var text=b.getAttribute('data-copy');
+      if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(function(){show('Скопировано');},function(){fallbackCopy(text);show('Скопировано');});}
+      else{fallbackCopy(text);show('Скопировано');}
+    });
+  });
+
+  /* Схема */
+  var D={"o2":[[-22.990475,-43.360082],[-22.990431,-43.360211],[-22.990364,-43.360336],[-22.99026,-43.360449],[-22.990112,-43.360529],[-22.989825,-43.360583],[-22.989461,-43.36063],[-22.989194,-43.360638],[-22.98906,-43.360631],[-22.988986,-43.360628],[-22.98889,-43.360623],[-22.988786,-43.360619],[-22.988482,-43.360581],[-22.9882,-43.360518],[-22.987962,-43.360438],[-22.987312,-43.360191],[-22.986831,-43.359893],[-22.986641,-43.359762],[-22.986563,-43.359658],[-22.98652,-43.359548],[-22.98653,-43.359437],[-22.986624,-43.359311],[-22.98696,-43.359157],[-22.988099,-43.358715],[-22.989143,-43.358311],[-22.9893,-43.358257],[-22.989391,-43.358238],[-22.98947,-43.358252],[-22.989546,-43.35828],[-22.989614,-43.358324],[-22.989682,-43.358407],[-22.989744,-43.3585],[-22.990161,-43.359215],[-22.990282,-43.359443],[-22.99036,-43.359569],[-22.990404,-43.359663],[-22.990445,-43.359757],[-22.990483,-43.359926]],"b":{"Evolution II":[[-22.989877,-43.360148],[-22.989863,-43.359993],[-22.989885,-43.359861],[-22.989946,-43.359864],[-22.989946,-43.359832],[-22.989972,-43.359833],[-22.989976,-43.359792],[-22.990107,-43.359765],[-22.990235,-43.359802],[-22.990233,-43.359878],[-22.990253,-43.359878],[-22.990253,-43.359899],[-22.990309,-43.359902],[-22.990334,-43.36002],[-22.990295,-43.360165],[-22.990245,-43.360159],[-22.990245,-43.360183],[-22.990218,-43.360191],[-22.990218,-43.360256],[-22.99008,-43.360266],[-22.989964,-43.360245],[-22.989961,-43.360178],[-22.989946,-43.360178],[-22.989943,-43.360154],[-22.989877,-43.360148]],"Evolution III":[[-22.989132,-43.360308],[-22.989178,-43.36031],[-22.989178,-43.360341],[-22.989214,-43.360339],[-22.989219,-43.360409],[-22.989335,-43.360433],[-22.98947,-43.360416],[-22.989472,-43.360355],[-22.989501,-43.360354],[-22.989504,-43.36033],[-22.989564,-43.360329],[-22.989587,-43.360186],[-22.989569,-43.360051],[-22.989513,-43.360047],[-22.989513,-43.360012],[-22.989485,-43.360015],[-22.989483,-43.359952],[-22.989363,-43.359925],[-22.989237,-43.359937],[-22.989237,-43.359992],[-22.989199,-43.359992],[-22.989194,-43.360034],[-22.989138,-43.360034],[-22.989116,-43.36017],[-22.989132,-43.360308]],"Evolution IV":[[-22.988332,-43.360269],[-22.988374,-43.360269],[-22.988374,-43.360301],[-22.988418,-43.360305],[-22.988419,-43.360375],[-22.98854,-43.360399],[-22.98867,-43.360387],[-22.988671,-43.360323],[-22.988706,-43.360321],[-22.988706,-43.360296],[-22.988767,-43.360293],[-22.988788,-43.360155],[-22.988775,-43.360016],[-22.988717,-43.360016],[-22.988718,-43.359981],[-22.98869,-43.359982],[-22.98869,-43.359921],[-22.988561,-43.359886],[-22.98844,-43.359902],[-22.988436,-43.359958],[-22.988401,-43.359958],[-22.988399,-43.35999],[-22.988342,-43.359989],[-22.988315,-43.360131],[-22.988332,-43.360269]],"Evolution V":[[-22.987737,-43.360084],[-22.987794,-43.360087],[-22.987794,-43.36012],[-22.987824,-43.360122],[-22.987825,-43.360185],[-22.987944,-43.360211],[-22.988073,-43.360199],[-22.988073,-43.360134],[-22.988106,-43.360134],[-22.988106,-43.360106],[-22.988167,-43.360103],[-22.988192,-43.359969],[-22.988173,-43.359832],[-22.988109,-43.359831],[-22.988109,-43.3598],[-22.988091,-43.3598],[-22.988091,-43.359737],[-22.987967,-43.359707],[-22.987846,-43.359723],[-22.98784,-43.359781],[-22.987812,-43.359784],[-22.987809,-43.359814],[-22.987746,-43.359817],[-22.987722,-43.359951],[-22.987737,-43.360084]],"Nature":[[-22.986802,-43.359636],[-22.986845,-43.359636],[-22.986845,-43.359688],[-22.987175,-43.359702],[-22.987175,-43.35966],[-22.987193,-43.359661],[-22.987257,-43.359662],[-22.987291,-43.359663],[-22.987293,-43.359706],[-22.987474,-43.359713],[-22.987529,-43.359662],[-22.987531,-43.359597],[-22.987538,-43.359385],[-22.98754,-43.359302],[-22.987501,-43.359266],[-22.987392,-43.359252],[-22.987391,-43.359286],[-22.987353,-43.359289],[-22.987345,-43.359473],[-22.987366,-43.359475],[-22.987362,-43.359519],[-22.987272,-43.359515],[-22.987197,-43.359512],[-22.987067,-43.359506],[-22.987067,-43.359462],[-22.986848,-43.359452],[-22.986848,-43.35951],[-22.986806,-43.359509],[-22.986802,-43.359636]],"Forest":[[-22.987686,-43.359299],[-22.987729,-43.359299],[-22.987727,-43.35934],[-22.98805,-43.359361],[-22.988053,-43.359317],[-22.98807,-43.359316],[-22.988144,-43.359315],[-22.988186,-43.359314],[-22.988186,-43.359363],[-22.988354,-43.359375],[-22.988411,-43.359321],[-22.988413,-43.359249],[-22.988421,-43.359032],[-22.988423,-43.35897],[-22.988392,-43.35897],[-22.988392,-43.358924],[-22.988278,-43.358919],[-22.988276,-43.358953],[-22.988243,-43.358953],[-22.988229,-43.359135],[-22.988251,-43.359139],[-22.988249,-43.359177],[-22.988151,-43.359175],[-22.988074,-43.359173],[-22.987954,-43.359171],[-22.98795,-43.359137],[-22.987728,-43.359129],[-22.987724,-43.359171],[-22.987687,-43.359171],[-22.987686,-43.359299]],"Evolution I":[[-22.989473,-43.359447],[-22.989521,-43.359447],[-22.989521,-43.359485],[-22.989557,-43.359485],[-22.989557,-43.35954],[-22.989689,-43.359571],[-22.989816,-43.35956],[-22.98982,-43.3595],[-22.989855,-43.3595],[-22.989855,-43.359468],[-22.989908,-43.359469],[-22.989932,-43.359332],[-22.98992,-43.359198],[-22.989854,-43.359192],[-22.989857,-43.359158],[-22.989832,-43.359158],[-22.989833,-43.359095],[-22.989708,-43.359065],[-22.989581,-43.359079],[-22.989579,-43.359127],[-22.989541,-43.35913],[-22.989541,-43.359171],[-22.989486,-43.359172],[-22.989464,-43.359312],[-22.989473,-43.359447]],"Ecology":[[-22.989305,-43.358616],[-22.989296,-43.358978],[-22.989247,-43.359029],[-22.989059,-43.359022],[-22.989059,-43.358974],[-22.989032,-43.358974],[-22.988959,-43.358973],[-22.988942,-43.358973],[-22.988938,-43.359012],[-22.988608,-43.358998],[-22.988608,-43.358954],[-22.98857,-43.35895],[-22.988565,-43.358883],[-22.988573,-43.358814],[-22.98861,-43.358814],[-22.988611,-43.358775],[-22.988836,-43.358775],[-22.988839,-43.35882],[-22.988962,-43.358824],[-22.989036,-43.358826],[-22.989138,-43.358829],[-22.989138,-43.35879],[-22.989116,-43.35879],[-22.989123,-43.358594],[-22.989157,-43.358594],[-22.98916,-43.358551],[-22.989216,-43.358546],[-22.989265,-43.358561],[-22.989266,-43.358612],[-22.989305,-43.358616]],"Sala de Reuni\u00e3o 1":[[-22.989619,-43.359641],[-22.989618,-43.35969],[-22.989481,-43.359688],[-22.989481,-43.359639],[-22.989619,-43.359641]],"Sala de Reuni\u00e3o 2":[[-22.988329,-43.359578],[-22.988328,-43.359621],[-22.988464,-43.359625],[-22.988465,-43.359583],[-22.988437,-43.359582],[-22.988366,-43.35958],[-22.988329,-43.359578]],"Sala de Reuni\u00e3o 3":[[-22.987518,-43.359967],[-22.987557,-43.359968],[-22.987561,-43.359825],[-22.987523,-43.359823],[-22.987518,-43.359967]]},"walk":[[-22.988464,-43.358276],[-22.988525,-43.358493],[-22.988406,-43.358537],[-22.988422,-43.358622],[-22.988436,-43.358666],[-22.988447,-43.358713],[-22.988356,-43.358749],[-22.988327,-43.35876],[-22.988344,-43.358812],[-22.988399,-43.358789],[-22.988445,-43.358933],[-22.988442,-43.359032],[-22.98859,-43.359038],[-22.988581,-43.359258],[-22.988569,-43.359541],[-22.988562,-43.359706],[-22.988759,-43.359716],[-22.988762,-43.359603]]};
+  function initMap(){
+    if(!window.L){return;}
+    var css=getComputedStyle(document.documentElement);
+    var gold=css.getPropertyValue('--gold').trim()||'#e3b05c', walk=css.getPropertyValue('--walk').trim()||'#30d158', car=css.getPropertyValue('--car').trim()||'#4aa3ff', muted=css.getPropertyValue('--muted').trim()||'#888';
+    var map=L.map('map',{scrollWheelZoom:false,tap:true,zoomControl:true,attributionControl:true,zoomSnap:0.25});
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+    var o2=L.polygon(D.o2,{color:gold,weight:2,opacity:.8,fillColor:gold,fillOpacity:.06,dashArray:'4 4'}).addTo(map);
+    Object.keys(D.b).forEach(function(name){
+      var isRoom=/Reuni/.test(name);
+      var poly=L.polygon(D.b[name],{color:muted,weight:1,opacity:.6,fillColor:muted,fillOpacity:isRoom?.06:.16}).addTo(map);
+      if(!isRoom){poly.bindTooltip(name,{permanent:true,direction:'center',className:'bl'});}
+    });
+    L.polyline(D.walk,{color:walk,weight:5,opacity:.95,dashArray:'2 9',lineCap:'round'}).addTo(map);
+    function dot(ll,color,label,cls,dir){
+      L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:color,fillOpacity:1}).addTo(map)
+       .bindTooltip(label,{permanent:true,direction:dir||'top',offset:[0,-10],className:'pin '+(cls||'')});
+    }
+    dot([-22.988495,-43.358385],walk,'Переход','', 'right');
+    dot([-22.98841,-43.358564],car,'Стоянка такси','', 'top');
+    dot([-22.98895,-43.35945],gold,'Барбершоп · блок 9','shop','left');
+    map.fitBounds(o2.getBounds(),{padding:[14,14],maxZoom:18});
+    var fb=document.getElementById('mapFallback'); if(fb) fb.style.display='none';
+    setTimeout(function(){map.invalidateSize();},300);
+  }
+  try{initMap();}catch(e){}
+})();
+</script>
+<script type="module">
+(async () => {
+  try{
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const { animate } = await import("https://cdn.jsdelivr.net/npm/motion@11/+esm");
+    document.querySelectorAll('.btn, .tile').forEach((el) => {
+      el.addEventListener('pointerenter', () => animate(el, { scale: 1.02 }, { duration: 0.2 }));
+      el.addEventListener('pointerleave', () => animate(el, { scale: 1 }, { duration: 0.2 }));
+      el.addEventListener('pointerdown', () => animate(el, { scale: 0.97 }, { duration: 0.1 }));
+      el.addEventListener('pointerup', () => animate(el, { scale: 1.02 }, { duration: 0.15 }));
+    });
+    const st = document.querySelector('.sticker');
+    if (st) {
+      const wiggle = () => animate(st, { rotate: [8, -6, 10, -2, 8] }, { duration: 0.7 });
+      st.addEventListener('pointerenter', wiggle);
+      st.addEventListener('pointerdown', wiggle);
+    }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
