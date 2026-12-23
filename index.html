@@ -453,8 +453,7 @@ footer{margin-top:40px;font-size:13px;color:var(--faint);text-align:center}
     var o2=L.polygon(D.o2,{color:gold,weight:2,opacity:.8,fillColor:gold,fillOpacity:.06,dashArray:'4 4'}).addTo(map);
     Object.keys(D.b).forEach(function(name){
       var isRoom=/Reuni/.test(name);
-      var poly=L.polygon(D.b[name],{color:muted,weight:1,opacity:.6,fillColor:muted,fillOpacity:isRoom?.06:.16}).addTo(map);
-      if(!isRoom){poly.bindTooltip(name,{permanent:true,direction:'center',className:'bl'});}
+      L.polygon(D.b[name],{color:muted,weight:1,opacity:.6,fillColor:muted,fillOpacity:isRoom?.06:.16}).addTo(map);
     });
     L.polyline(D.walk,{color:walk,weight:5,opacity:.95,dashArray:'2 9',lineCap:'round'}).addTo(map);
     function dot(ll,color,label,cls,dir){
